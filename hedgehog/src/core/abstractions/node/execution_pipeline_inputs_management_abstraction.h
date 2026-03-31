@@ -88,18 +88,22 @@ class ExecutionPipelineInputsManagementAbstraction :
     auto switchAsNotifier = static_cast<NotifierAbstraction *>(this->coreSwitch_.get());
     (connectInputGraphForAType<Inputs>(graph), ...);
     for (auto slot : std::static_pointer_cast<SlotAbstraction>(graph)->slots()) {
-      switchAsNotifier->addSlot(slot);
-      slot->addNotifier(switchAsNotifier);
+      for (size_t typeIdx = 0; typeIdx < switchAsNotifier->typesCount(); ++typeIdx) {
+        switchAsNotifier->addSlot(slot, typeIdx);
+        slot->addNotifier(switchAsNotifier, typeIdx);
+      }
     }
   }
 
   /// @brief Disconnect the switch from all of the graphs
   void disconnectSwitch() {
     auto switchAsNotifier = static_cast<NotifierAbstraction *>(this->coreSwitch_.get());
-    for (auto &slot : switchAsNotifier->connectedSlots()) {
-      for (auto &s : slot->slots()) {
-        s->removeNotifier(switchAsNotifier);
-        s->wakeUp();
+    for (size_t typeIdx = 0; typeIdx < switchAsNotifier->typesCount(); ++typeIdx) {
+      for (auto &slot : switchAsNotifier->connectedSlots(typeIdx)) {
+        for (auto &s : slot->slots()) {
+          s->removeNotifier(switchAsNotifier, typeIdx);
+          s->wakeUp();
+        }
       }
     }
   }

@@ -33,7 +33,7 @@ class PriorityQueueStateManager : public hh::StateManager<Separator, AllTypes...
   std::make_shared<hh::core::implementor::DefaultSlot>(),
       std::make_shared<MPQR<Separator, AllTypes...>>(),
   std::make_shared<hh::tool::DME<Separator, AllTypes...>>(state.get()),
-  std::make_shared<hh::core::implementor::DefaultNotifier>(),
+  std::make_shared<hh::core::implementor::DefaultNotifier>(sizeof...(AllTypes) - Separator),
       std::make_shared<hh::tool::MDS<Separator, AllTypes...>>()
   ), state
   ) {}

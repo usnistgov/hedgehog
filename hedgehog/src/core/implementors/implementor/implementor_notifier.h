@@ -59,21 +59,28 @@ class ImplementorNotifier {
 
   /// @brief  Accessor to the connected slots
   /// @return Set of connected slots
-  [[nodiscard]] virtual std::set<abstraction::SlotAbstraction *> const &connectedSlots() const = 0;
+  /// @param typeIdx index of the notifier.
+  [[nodiscard]] virtual std::set<abstraction::SlotAbstraction *> const &connectedSlots(size_t typeIdx) const = 0;
 
   /// @brief Add a slot to the connected slots
   /// @param slot Slot to add
-  virtual void addSlot(abstraction::SlotAbstraction *slot) = 0;
+  /// @param typeIdx index of the notifier.
+  virtual void addSlot(abstraction::SlotAbstraction *slot, size_t typeIdx) = 0;
 
   /// @brief Remove a slot to the connected slots
   /// @param slot Slot to remove
-  virtual void removeSlot(abstraction::SlotAbstraction *slot) = 0;
+  /// @param typeIdx index of the notifier.
+  virtual void removeSlot(abstraction::SlotAbstraction *slot, size_t typeIdx) = 0;
 
   /// @brief Notify the connected slots to wake up
-  virtual void notify() = 0;
+  /// @param typeIdx index of the notifier.
+  virtual void notify(size_t typeIdx) = 0;
 
   /// @brief Notify the connected slots that this notifier is terminated
   virtual void notifyAllTerminated() = 0;
+
+  // @bref Returns the number of types managed by the notifier.
+  virtual size_t typesCount() const = 0;
 };
 }
 }

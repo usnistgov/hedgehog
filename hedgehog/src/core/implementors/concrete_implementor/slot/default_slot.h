@@ -20,6 +20,7 @@
 #define HEDGEHOG_DEFAULT_SLOT_H
 
 #include <set>
+#include <map>
 #include <mutex>
 
 #include "../../implementor/implementor_slot.h"
@@ -35,8 +36,8 @@ namespace implementor {
 /// @details Utilise mutexes to protect its list of notifiers, and for the condition_variable / wait mechanism
 class DefaultSlot : public ImplementorSlot {
  private:
-  std::unique_ptr<std::set<abstraction::NotifierAbstraction *>> const notifiers_ =
-      std::make_unique<std::set<abstraction::NotifierAbstraction * >>(); ///< List of notifiers linked to this slot
+  std::unique_ptr<std::map<abstraction::NotifierAbstraction *, std::set<size_t>>> const notifiers_ =
+      std::make_unique<std::map<abstraction::NotifierAbstraction *, std::set<size_t>>>(); ///< List of notifiers linked to this slot
 
   std::mutex
       mutexNotifierAccess_{}, ///< Mutex to protect the list of notifiers
@@ -61,23 +62,36 @@ class DefaultSlot : public ImplementorSlot {
   }
 
   /// @brief Accessor to the connected notifiers
-  /// @return A set of connected notifiers
-  [[nodiscard]] std::set<abstraction::NotifierAbstraction *> const &connectedNotifiers() const override {
+  /// @return Map of connected NotifierAbstraction to their type indices
+  [[nodiscard]] std::map<abstraction::NotifierAbstraction *, std::set<size_t>> const &connectedNotifiers() const override {
     return *notifiers_;
   }
 
   /// @brief Add a notifier to the list of connected notifiers
   /// @param notifier Notifier to add to the list of connected notifiers
-  void addNotifier(abstraction::NotifierAbstraction *const notifier) override {
+  /// @param typeIdx Type index in the notifier.
+  void addNotifier(abstraction::NotifierAbstraction *const notifier, size_t typeIdx) override {
     std::lock_guard<std::mutex> lck(mutexNotifierAccess_);
-    notifiers_->insert(notifier);
+    auto it = notifiers_->find(notifier);
+    if (it != notifiers_->end()) {
+      it->second.insert(typeIdx);
+    } else {
+      notifiers_->insert({notifier, {typeIdx}});
+    }
   }
 
-  /// @brief Remove a notifier to the list of connected notifiers
-  /// @param notifier Notifier to remove from the list of connected notifiers
-  void removeNotifier(abstraction::NotifierAbstraction *const notifier) override {
+  /// @brief Remove a notifier type index from the list of connected notifiers
+  /// @param notifier Notifier to remove type index from
+  /// @param typeIdx Type index to remove from the notifier
+  void removeNotifier(abstraction::NotifierAbstraction *const notifier, size_t typeIdx) override {
     std::lock_guard<std::mutex> lck(mutexNotifierAccess_);
-    notifiers_->erase(notifier);
+    auto it = notifiers_->find(notifier);
+    if (it != notifiers_->end()) {
+      it->second.erase(typeIdx);
+      if (it->second.empty()) {
+        notifiers_->erase(it);
+      }
+    }
   }
 
   /// @brief Sleep mechanism used to make the thread enter in a sleep state

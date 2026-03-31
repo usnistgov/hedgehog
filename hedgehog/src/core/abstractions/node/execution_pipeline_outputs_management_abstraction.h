@@ -42,7 +42,7 @@ class ExecutionPipelineOutputsManagementAbstraction
 
   /// @brief Default constructor
   explicit ExecutionPipelineOutputsManagementAbstraction()
-      : NotifierAbstraction(std::make_shared<implementor::GraphNotifier>()),
+      : NotifierAbstraction(std::make_shared<implementor::GraphNotifier>(sizeof...(Outputs))),
         SenderAbstraction<Outputs>(std::make_shared<implementor::GraphSender<Outputs>>())...{}
 
   /// @brief Default destructor

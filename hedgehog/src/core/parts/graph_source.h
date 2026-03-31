@@ -29,6 +29,8 @@
 
 #include "../implementors/concrete_implementor/default_notifier.h"
 
+#include "../../tools/meta_functions.h"
+
 /// @brief Hedgehog main namespace
 namespace hh {
 /// @brief Hedgehog core namespace
@@ -47,7 +49,7 @@ class GraphSource :
   /// @brief Default constructor
   GraphSource() :
       NodeAbstraction("Source"),
-      NotifierAbstraction(std::make_shared<implementor::DefaultNotifier>()),
+      NotifierAbstraction(std::make_shared<implementor::DefaultNotifier>(sizeof...(Inputs))), // TODO: this is wrong
       abstraction::SenderAbstraction<Inputs>(std::make_shared<implementor::DefaultSender < Inputs>>())... {}
 
   /// @brief Default destructor
@@ -60,7 +62,10 @@ class GraphSource :
   template<class Input>
   void sendAndNotifyAllInputs(std::shared_ptr<Input> &data) {
     static_cast<abstraction::SenderAbstraction<Input> *>(this)->send(data);
-    static_cast<NotifierAbstraction *>(this)->notify();
+    auto notifier = static_cast<NotifierAbstraction *>(this);
+    for (size_t typeIdx = 0; typeIdx < notifier->typesCount(); ++typeIdx) {
+      notifier->notify(typeIdx);
+    }
   }
 
   /// @brief Gather source information

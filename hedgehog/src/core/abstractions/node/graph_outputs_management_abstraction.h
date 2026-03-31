@@ -51,7 +51,7 @@ class GraphOutputsManagementAbstraction :
 
   /// @brief Default constructor
   GraphOutputsManagementAbstraction() :
-      NotifierAbstraction(std::make_shared<implementor::GraphNotifier>()),
+      NotifierAbstraction(std::make_shared<implementor::GraphNotifier>(sizeof...(Outputs))),
       SenderAbstraction<Outputs>(std::make_shared<implementor::GraphSender<Outputs>>())...,
       sink_(std::make_unique<GraphSink < Outputs...>>
   ()) {}
@@ -90,8 +90,11 @@ class GraphOutputsManagementAbstraction :
 
       for (auto slot : sinkAsSlot->slots()) {
         for (auto notifier : outputAsNotifier->notifiers()) {
-          slot->addNotifier(notifier);
-          notifier->addSlot(slot);
+          // TODO: the current design doesn't work for the graph node
+          for (size_t typeIdx = 0; typeIdx < notifier->typesCount(); ++typeIdx) {
+            slot->addNotifier(notifier, typeIdx);
+            notifier->addSlot(slot, typeIdx);
+          }
         }
       }
     }
@@ -101,11 +104,11 @@ class GraphOutputsManagementAbstraction :
   void disconnectSink() {
     if (sink_) {
       auto sinkAsSlot = static_cast<SlotAbstraction *> (sink_.get());
-      for (auto slot : sinkAsSlot->slots()) {
-        for (auto outputNotifier : sink_->connectedNotifiers()) {
-          for (auto notifier : outputNotifier->notifiers()) {
-            this->notifiers().insert(notifier);
-            notifier->removeSlot(slot);
+      for (auto const &slot : sinkAsSlot->slots()) {
+        for (auto &[notifier, typeIndices] : sink_->connectedNotifiers()) {
+          this->notifiers().insert(notifier);
+          for (auto typeIdx : typeIndices) {
+            notifier->removeSlot(slot, typeIdx);
           }
         }
       }

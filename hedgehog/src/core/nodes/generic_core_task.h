@@ -248,20 +248,24 @@ class GenericCoreTask
       coreCopyAsSlot = static_cast<abstraction::SlotAbstraction *>(taskCoreCopy);
       coreCopyAsNotifier = static_cast<abstraction::NotifierAbstraction *>(taskCoreCopy);
 
-      for (auto predecessorNotifier : static_cast<abstraction::SlotAbstraction *>(this)->connectedNotifiers()) {
-        for (auto notifier : predecessorNotifier->notifiers()) {
-          for (auto slot : coreCopyAsSlot->slots()) {
-            slot->addNotifier(notifier);
-            notifier->addSlot(slot);
+      for (auto [predecessorNotifier, typeIdxVec] : static_cast<abstraction::SlotAbstraction *>(this)->connectedNotifiers()) {
+        for (auto typeIdx : typeIdxVec) {
+          for (auto notifier : predecessorNotifier->notifiers()) {
+            for (auto slot : coreCopyAsSlot->slots()) {
+              slot->addNotifier(notifier, typeIdx);
+              notifier->addSlot(slot, typeIdx);
+            }
           }
         }
       }
 
-      for (auto successorSlot : static_cast<abstraction::NotifierAbstraction *>(this)->connectedSlots()) {
-        for (auto slot : successorSlot->slots()) {
-          for (auto notifier : coreCopyAsNotifier->notifiers()) {
-            slot->addNotifier(notifier);
-            notifier->addSlot(slot);
+      for (size_t typeIdx = 0; typeIdx < std::tuple_size_v<tool::Outputs<Separator, AllTypes...>>; ++typeIdx) {
+        for (auto successorSlot : static_cast<abstraction::NotifierAbstraction *>(this)->connectedSlots(typeIdx)) {
+          for (auto slot : successorSlot->slots()) {
+            for (auto notifier : coreCopyAsNotifier->notifiers()) {
+              slot->addNotifier(notifier, typeIdx);
+              notifier->addSlot(slot, typeIdx);
+            }
           }
         }
       }

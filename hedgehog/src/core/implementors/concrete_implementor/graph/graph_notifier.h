@@ -28,10 +28,11 @@ namespace implementor {
 
 /// @brief Default concrete implementation of the notifier abstraction for the graph core
 class GraphNotifier : public ImplementorNotifier {
+  size_t typesCount_ = 0; //< Number of types managed by the notifier.
  public:
 
   /// @brief Default constructor
-  explicit GraphNotifier() = default;
+  explicit GraphNotifier(size_t typesCount) : typesCount_(typesCount) {}
 
   /// @brief Default destructor
   ~GraphNotifier() override = default;
@@ -42,32 +43,40 @@ class GraphNotifier : public ImplementorNotifier {
 
   /// @brief Add slot to the graph, add slot to all output nodes recursively
   /// @param slot Slot to add
-  void addSlot(abstraction::SlotAbstraction *slot) override {
+  /// @param typeIdx Type for which the slot is added.
+  void addSlot(abstraction::SlotAbstraction *slot, size_t typeIdx) override {
     for (auto notifier : *(this->abstractNotifiers_)) {
-      notifier->addSlot(slot);
+      notifier->addSlot(slot, typeIdx);
     }
   }
 
   /// @brief Remove slot to the graph, add slot to all output nodes recursively
   /// @param slot Slot to remove
-  void removeSlot(abstraction::SlotAbstraction *slot) override {
-    for (auto notifier : *(this->abstractNotifiers_)) { notifier->removeSlot(slot); }
+  /// @param typeIdx Type for which the slot is removed.
+  void removeSlot(abstraction::SlotAbstraction *slot, size_t typeIdx) override {
+    for (auto notifier : *(this->abstractNotifiers_)) {
+      notifier->removeSlot(slot, typeIdx);
+    }
   }
 
   /// @brief Do not use, a graph does not have slots by itself
   /// @return nothing throw a std::runtime_error
   /// @throw std::runtime_error A graph has no connected connectedSlots by itself
-  [[nodiscard]] std::set<abstraction::SlotAbstraction *> const &connectedSlots() const override {
+  [[nodiscard]] std::set<abstraction::SlotAbstraction *> const &connectedSlots([[maybe_unused]] size_t typeIdx) const override {
     throw std::runtime_error("A graph has no connected connectedSlots by itself.");
   }
 
   /// @brief Do not use, a graph does not notify
   /// @throw std::runtime_error A graph has no slot to notify
-  void notify() override { throw std::runtime_error("A graph has no slot to notify."); }
+  void notify([[maybe_unused]] size_t typeIdx) override { throw std::runtime_error("A graph has no slot to notify."); }
 
   /// @brief Do not use, a graph does not notify
   /// @throw std::runtime_error A graph has no slot to notify
   void notifyAllTerminated() override { throw std::runtime_error("A graph has no slot to notify."); }
+
+  /// @brief Returns the number of types managed by the notifier.
+  /// @return Always 0 for graph notifier as it doesn't manage any types directly
+  [[nodiscard]] size_t typesCount() const override { return typesCount_; }
 };
 }
 }

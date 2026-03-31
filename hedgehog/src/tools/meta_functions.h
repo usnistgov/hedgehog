@@ -238,14 +238,41 @@ struct LambdaContainerDeducer;
 /// @tparam LambdaTaskType Type of the lambda task (CRTP)
 /// @tparam Inputs Input types of the lambda task
 template<class LambdaTaskType, class ...Inputs>
-struct LambdaContainerDeducer<LambdaTaskType, std::tuple<Inputs...>> { 
+struct LambdaContainerDeducer<LambdaTaskType, std::tuple<Inputs...>> {
     /// @brief Accessor to the type of the lambda container
-    using type = LambdaContainer<LambdaTaskType, Inputs...>; 
+    using type = LambdaContainer<LambdaTaskType, Inputs...>;
 };
 
 /// @brief Helper that gives the type of the lambda container in a lambda task
 template<class LambdaTaskType, class Tuple>
 using LambdaContainerDeducer_t = typename LambdaContainerDeducer<LambdaTaskType, Tuple>::type;
+
+/// @brief Gives the index of T in the type list.
+/// @param T Target type.
+/// @param Types Type list.
+template <class T, class ...Types>
+struct IndexOf;
+
+/// @brief Defintion of IndexOf (T != Head).
+/// @param T Target type.
+/// @param Head Head of the type list.
+/// @param Tail Tail of the type list.
+template <class T, class Head, class ...Tail>
+struct IndexOf<T, Head, Tail...> {
+  constexpr static size_t value = 1 + IndexOf<T, Tail...>::value;
+};
+
+/// @brief Defintion of IndexOf (T == Head).
+/// @param T Target type.
+/// @param Tail Tail of the type list.
+template <class T, class ...Tail>
+struct IndexOf<T, T, Tail...> {
+  constexpr static size_t value = 0;
+};
+
+/// @brief Helper for IndexOf.
+template <class T, class ...Types>
+constexpr size_t IndexOf_v = IndexOf<T, Types...>::value;
 
 /// @brief Create a string_view containing the type name
 /// @tparam T Type to create the string_view from

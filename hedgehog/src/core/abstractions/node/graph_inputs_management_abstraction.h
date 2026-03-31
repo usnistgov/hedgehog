@@ -33,6 +33,7 @@
 #include "../base/input_output/receiver_abstraction.h"
 
 #include "../../../tools/concepts.h"
+#include "../../../tools/meta_functions.h"
 /// @brief Hedgehog main namespace
 namespace hh {
 /// @brief Hedgehog core namespace
@@ -104,8 +105,11 @@ class GraphInputsManagementAbstraction :
 
       for (auto slot : inputAsSlot->slots()) {
         for (auto notifier : sourceAsNotifier->notifiers()) {
-          slot->addNotifier(notifier);
-          notifier->addSlot(slot);
+          // TODO: since we don't know the idex of InputDataType for each notifier, we have to connect for all the types
+          for (size_t typeIdx = 0; typeIdx < notifier->typesCount(); ++typeIdx) {
+            slot->addNotifier(notifier, typeIdx);
+            notifier->addSlot(slot, typeIdx);
+          }
         }
       }
 
@@ -116,11 +120,14 @@ class GraphInputsManagementAbstraction :
   void disconnectSource() {
     if (source_) {
       auto sourceAsNotifier = static_cast<NotifierAbstraction *> (source_.get());
+      // TODO: typeIdx?
       for (auto notifier : sourceAsNotifier->notifiers()) {
-        for (auto inputSlot : notifier->connectedSlots()) {
-          for (auto slot : inputSlot->slots()) {
-            this->slots().insert(slot);
-            slot->removeNotifier(notifier);
+        for (size_t typeIdx = 0; typeIdx < notifier->typesCount(); ++typeIdx) {
+          for (auto inputSlot : notifier->connectedSlots(typeIdx)) {
+            for (auto slot : inputSlot->slots()) {
+              this->slots().insert(slot);
+              slot->removeNotifier(notifier, typeIdx);
+            }
           }
         }
       }

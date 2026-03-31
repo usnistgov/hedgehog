@@ -20,6 +20,8 @@
 #define HEDGEHOG_DEFAULT_NOTIFIER_H
 
 #include <mutex>
+#include <set>
+#include <vector>
 
 #include "../implementor/implementor_notifier.h"
 #include "../implementor/implementor_slot.h"
@@ -34,50 +36,69 @@ namespace implementor {
 /// @brief Default concrete implementation of notifier interface
 class DefaultNotifier : public ImplementorNotifier {
  private:
-  std::unique_ptr<std::set<abstraction::SlotAbstraction *>> const
+  std::unique_ptr<std::vector<std::set<abstraction::SlotAbstraction *>>> const
       slots_ = nullptr; ///< Slot getting the message
   std::mutex mutex_{}; ///< Mutex used to protect the list of connected slots
 
  public:
   /// @brief Default constructor
-  explicit DefaultNotifier() : slots_(std::make_unique<std::set<abstraction::SlotAbstraction *>>()){}
+  explicit DefaultNotifier(size_t typesCount) :
+      slots_(std::make_unique<std::vector<std::set<abstraction::SlotAbstraction *>>>(typesCount)){}
 
   /// @brief Default destructor
   ~DefaultNotifier() override = default;
 
   /// @brief Add a slot to transmit messages to
   /// @param slot Slot to add
-  void addSlot(abstraction::SlotAbstraction *const slot) override {
+  /// @param typeIdx Type for which the slot is added.
+  void addSlot(abstraction::SlotAbstraction *const slot, size_t typeIdx) override {
     std::lock_guard<std::mutex> lck(mutex_);
-    slots_->insert(slot);
+    slots_->at(typeIdx).insert(slot);
   }
 
   /// @brief Remove a slot to transmit messages to
   /// @param slot Slot to remove
-  void removeSlot(abstraction::SlotAbstraction *const slot) override {
+  /// @param typeIdx Type for which the slot is removed.
+  void removeSlot(abstraction::SlotAbstraction *const slot, size_t typeIdx) override {
     std::lock_guard<std::mutex> lck(mutex_);
-    slots_->erase(slot);
+    slots_->at(typeIdx).erase(slot);
   }
 
   /// @brief Accessor to the connected slots
+  /// @param typeIdx Type for which the slot list needs to be accessed.
   /// @return Connected slots
-  [[nodiscard]] std::set<abstraction::SlotAbstraction *> const &connectedSlots() const override { return *slots_; }
+  [[nodiscard]] std::set<abstraction::SlotAbstraction *> const &connectedSlots(size_t typeIdx) const override {
+      return slots_->at(typeIdx);
+  }
 
   /// @brief Notify method, calls wakeUp on all connected slots
-  void notify() override {
+  /// @param typeIdx Type for which the slots are woken up.
+  void notify(size_t typeIdx) override {
     std::lock_guard<std::mutex> lck(mutex_);
-    for (const auto &slot : *slots_) { slot->wakeUp(); }
+    for (const auto &slot : slots_->at(typeIdx)) { slot->wakeUp(); }
   }
 
   /// @brief Remove the notifier connection from all connected slots, and calls wakeUp on all
   void notifyAllTerminated() override {
     std::lock_guard<std::mutex> lck(mutex_);
     for (auto notifier : *(this->abstractNotifiers_)) {
-      for (abstraction::SlotAbstraction *slot : *slots_) { slot->removeNotifier(notifier); }
+      for (size_t typeIdx = 0; typeIdx < slots_->size(); ++typeIdx) {
+        for (abstraction::SlotAbstraction *slot : (*slots_)[typeIdx]) {
+          slot->removeNotifier(notifier, typeIdx);
+        }
+      }
     }
-    for (abstraction::SlotAbstraction *slot : *slots_) { slot->wakeUp(); }
-    while (!slots_->empty()) { slots_->erase(slots_->begin()); }
+    for (auto &slots : *slots_) {
+      for (abstraction::SlotAbstraction *slot : slots) {
+        slot->wakeUp();
+      }
+    }
+    for (auto &slots : *slots_) {
+      while (!slots.empty()) { slots.erase(slots.begin()); }
+    }
   }
+
+  size_t typesCount() const override { return slots_->size(); }
 
 };
 }

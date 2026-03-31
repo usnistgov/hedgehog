@@ -20,6 +20,8 @@
 #define HEDGEHOG_GRAPH_SLOT_H
 
 #include <memory>
+#include <map>
+#include <set>
 
 #include "../../implementor/implementor_slot.h"
 #include "../../../abstractions/base/input_output/notifier_abstraction.h"
@@ -33,7 +35,6 @@ namespace implementor {
 /// @brief Default concrete implementation of the slot abstraction for the graph core
 class GraphSlot : public ImplementorSlot {
  public:
-
   /// @brief Default constructor
   explicit GraphSlot() = default;
 
@@ -61,22 +62,23 @@ class GraphSlot : public ImplementorSlot {
 
   /// @brief Add a notifier to all input nodes
   /// @param notifier Notifier top add to the input nodes
-  void addNotifier(abstraction::NotifierAbstraction *notifier) override {
-    for (auto slot : *abstractSlots_) { slot->addNotifier(notifier); }
+  /// @param typeIdx Type index in the notifier.
+  void addNotifier(abstraction::NotifierAbstraction *notifier, size_t typeIdx) override {
+    for (auto slot : *abstractSlots_) { slot->addNotifier(notifier, typeIdx); }
   }
 
   /// @brief Remove a notifier to all input nodes
   /// @param notifier Notifier top remove to the input nodes
-  void removeNotifier(abstraction::NotifierAbstraction *notifier) override {
-    for (auto slot : *abstractSlots_) { slot->removeNotifier(notifier); }
+  /// @param typeIdx Type index in the notifier.
+  void removeNotifier(abstraction::NotifierAbstraction *notifier, size_t typeIdx) override {
+    for (auto slot : *abstractSlots_) { slot->removeNotifier(notifier, typeIdx); }
   }
 
-  [[nodiscard]] std::set<abstraction::NotifierAbstraction *> const &connectedNotifiers() const override {
+  [[nodiscard]] std::map<abstraction::NotifierAbstraction *, std::set<size_t>> const &connectedNotifiers() const override {
     throw std::runtime_error("A graph has no connected notifiers connected");
   }
 };
 }
 }
 }
-
 #endif //HEDGEHOG_GRAPH_SLOT_H

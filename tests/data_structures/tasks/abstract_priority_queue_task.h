@@ -32,7 +32,7 @@ class AbstractPriorityQueueTask : public hh::AbstractTask<Separator, AllTypes...
   std::make_shared<hh::core::implementor::DefaultSlot>(),
       std::make_shared<MPQR<Separator, AllTypes...>>(),
   std::make_shared<hh::tool::DME<Separator, AllTypes...>>(this),
-  std::make_shared<hh::core::implementor::DefaultNotifier>(),
+  std::make_shared<hh::core::implementor::DefaultNotifier>(sizeof...(AllTypes) - Separator),
       std::make_shared<hh::tool::MDS<Separator, AllTypes...>>()
   )
   ) {}

@@ -46,7 +46,7 @@ class TaskOutputsManagementAbstraction : public NotifierAbstraction, public Send
 
   /// @brief Default constructor
   TaskOutputsManagementAbstraction()
-      : NotifierAbstraction(std::make_shared<implementor::DefaultNotifier>()),
+      : NotifierAbstraction(std::make_shared<implementor::DefaultNotifier>(sizeof...(Outputs))),
         SenderAbstraction<Outputs>(std::make_shared<implementor::DefaultSender<Outputs>>())... {}
 
   /// @brief Constructor using concrete implementation of the possible core abstraction
@@ -69,7 +69,7 @@ class TaskOutputsManagementAbstraction : public NotifierAbstraction, public Send
   template<tool::ContainsConcept<Outputs...> OutputDataType>
   void sendAndNotify(std::shared_ptr<OutputDataType> data) {
     static_cast<SenderAbstraction<OutputDataType> *>(this)->send(data);
-    static_cast<NotifierAbstraction *>(this)->notify();
+    static_cast<NotifierAbstraction *>(this)->notify(hh::tool::IndexOf_v<OutputDataType, Outputs...>);
   }
 
 

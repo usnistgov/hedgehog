@@ -21,6 +21,7 @@
 #pragma once
 
 #include <set>
+#include <map>
 #include <memory>
 #include <utility>
 #include <iostream>
@@ -78,18 +79,24 @@ class SlotAbstraction {
   [[nodiscard]] std::set<SlotAbstraction *> &slots() { return concreteSlot_->slots(); }
 
   /// @brief Accessor to the NotifierAbstraction attached to this slot, protected with mutex
-  /// @return The NotifierAbstraction attached to this slot
-  [[nodiscard]] std::set<NotifierAbstraction *> const &connectedNotifiers() const {
+  /// @return Map of NotifierAbstraction to their type indices
+  [[nodiscard]] std::map<NotifierAbstraction *, std::set<size_t>> const &connectedNotifiers() const {
     return concreteSlot_->connectedNotifiers();
   }
 
   /// @brief Add a NotifierAbstraction to this slot
   /// @param notifier NotifierAbstraction to add
-  void addNotifier(NotifierAbstraction *const notifier) { concreteSlot_->addNotifier(notifier); }
+  /// @param typeIdx Type index in the notifier.
+  void addNotifier(NotifierAbstraction *const notifier, size_t typeIdx) {
+    concreteSlot_->addNotifier(notifier, typeIdx);
+  }
 
-  /// @brief Remove a NotifierAbstraction to this slot
-  /// @param notifier NotifierAbstraction to add
-  void removeNotifier(NotifierAbstraction *const notifier) { concreteSlot_->removeNotifier(notifier); }
+  /// @brief Remove a NotifierAbstraction type index from this slot
+  /// @param notifier NotifierAbstraction to remove type index from
+  /// @param typeIdx Type index to remove from the notifier
+  void removeNotifier(NotifierAbstraction *const notifier, size_t typeIdx) {
+    concreteSlot_->removeNotifier(notifier, typeIdx);
+  }
 
   /// @brief Callback to the concrete slot wake up function
   void wakeUp() { concreteSlot_->wakeUp(); }

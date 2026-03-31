@@ -52,7 +52,7 @@ class AbstractLimitedAtomicTask : public AbstractTask<Separator, AllTypes...> {
           std::make_shared<hh::core::implementor::AtomicSlot>(),
           std::make_shared<hh::core::implementor::MLAQR<MaxCapacity, Separator, AllTypes...>>(),
           std::make_shared<hh::tool::DME<Separator, AllTypes...>>(this),
-          std::make_shared<hh::core::implementor::DefaultNotifier>(),
+          std::make_shared<hh::core::implementor::DefaultNotifier>(sizeof...(AllTypes) - Separator),
           std::make_shared<hh::tool::MDS<Separator, AllTypes...>>()
       )) {}
 

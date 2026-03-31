@@ -74,21 +74,28 @@ class NotifierAbstraction {
 
   /// @brief Add a SlotAbstraction to this notifier
   /// @param slot SlotAbstraction to add
-  void addSlot(SlotAbstraction *const slot) { concreteNotifier_->addSlot(slot); }
+  /// @param typeIdx index of the notifier.
+  void addSlot(SlotAbstraction *const slot, size_t typeIdx) { concreteNotifier_->addSlot(slot, typeIdx); }
 
   /// @brief Remove SlotAbstraction from this notifier
   /// @param slot SlotAbstraction to remove
-  void removeSlot(SlotAbstraction *const slot) { concreteNotifier_->removeSlot(slot); }
+  /// @param typeIdx index of the notifier.
+  void removeSlot(SlotAbstraction *const slot, size_t typeIdx) { concreteNotifier_->removeSlot(slot, typeIdx); }
 
   /// @brief Accessor to the slots attached to this notifier
   /// @return The SlotAbstraction attached to this notifier
-  [[nodiscard]] std::set<SlotAbstraction *> const &connectedSlots() const { return concreteNotifier_->connectedSlots(); }
+  /// @param typeIdx index of the notifier.
+  [[nodiscard]] std::set<SlotAbstraction *> const &connectedSlots(size_t typeIdx) const { return concreteNotifier_->connectedSlots(typeIdx); }
 
   /// @brief Notify a slot to wake up
-  void notify() { concreteNotifier_->notify(); }
+  /// @param typeIdx index of the notifier.
+  void notify(size_t typeIdx) { concreteNotifier_->notify(typeIdx); }
 
   /// @brief Notifier all slots that this node is terminated
   void notifyAllTerminated() { concreteNotifier_->notifyAllTerminated(); }
+
+  /// @brief Accessor for the type count.
+  [[nodiscard]] size_t typesCount() const { return concreteNotifier_->typesCount(); }
 
  protected:
   /// @brief Duplicate edges of the current notifier to slots to clone in map
@@ -107,26 +114,28 @@ class NotifierAbstraction {
       throw std::runtime_error("The mapped type of a node is not of the right type: abstraction::NodeAbstraction.");
     }
 
-    for (auto &notifier : this->notifiers()) {
-      for (auto &slot : notifier->connectedSlots()) {
-        for (auto &s : slot->slots()) {
-          if (auto slotAsNode = dynamic_cast<abstraction::NodeAbstraction *>(s)) {
-            if (mapping.contains(slotAsNode)) {
-              auto mappedSlot = std::dynamic_pointer_cast<abstraction::SlotAbstraction>(mapping.at(slotAsNode));
-              if (mappedSlot == nullptr) {
-                throw std::runtime_error("The mapped type of a node is not of the right type: SlotAbstraction.");
-              }
-
-              for (auto mmapedS : mappedSlot->slots()) {
-                for (auto mmapedN : mappedNotifier->notifiers()) {
-                  mmapedN->addSlot(mmapedS);
-                  mmapedS->addNotifier(mmapedN);
+    for (size_t typeIdx = 0; typeIdx < this->concreteNotifier_->typesCount(); ++typeIdx) {
+      for (auto &notifier : this->notifiers()) {
+        for (auto &slot : notifier->connectedSlots(typeIdx)) {
+          for (auto &s : slot->slots()) {
+            if (auto slotAsNode = dynamic_cast<abstraction::NodeAbstraction *>(s)) {
+              if (mapping.contains(slotAsNode)) {
+                auto mappedSlot = std::dynamic_pointer_cast<abstraction::SlotAbstraction>(mapping.at(slotAsNode));
+                if (mappedSlot == nullptr) {
+                  throw std::runtime_error("The mapped type of a node is not of the right type: SlotAbstraction.");
                 }
-              }
 
+                for (auto mmapedS : mappedSlot->slots()) {
+                  for (auto mmapedN : mappedNotifier->notifiers()) {
+                    mmapedN->addSlot(mmapedS, typeIdx);
+                    mmapedS->addNotifier(mmapedN, typeIdx);
+                  }
+                }
+
+              }
+            } else {
+              throw std::runtime_error("A slot is not a node when duplicating edges.");
             }
-          } else {
-            throw std::runtime_error("A slot is not a node when duplicating edges.");
           }
         }
       }

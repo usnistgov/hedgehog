@@ -20,6 +20,7 @@
 #define HEDGEHOG_IMPLEMENTOR_SLOT_H
 
 #include <memory>
+#include <set>
 
 #include "../../abstractions/base/node/node_abstraction.h"
 
@@ -63,16 +64,18 @@ class ImplementorSlot {
   [[nodiscard]] virtual size_t nbNotifierConnected() = 0;
 
   /// @brief Accessor to the connected notifiers
-  /// @return Set of connected NotifierAbstraction
-  [[nodiscard]] virtual std::set<abstraction::NotifierAbstraction *> const &connectedNotifiers() const = 0;
+  /// @return Map of connected NotifierAbstraction to their type indices
+  [[nodiscard]] virtual std::map<abstraction::NotifierAbstraction *, std::set<size_t>> const &connectedNotifiers() const = 0;
 
   /// @brief Add a notifier to the set of NotifierAbstraction
   /// @param notifier NotifierAbstraction to add
-  virtual void addNotifier(abstraction::NotifierAbstraction *notifier) = 0;
+  /// @param typeIdx Type index in the notifier.
+  virtual void addNotifier(abstraction::NotifierAbstraction *notifier, size_t typeIdx) = 0;
 
-  /// @brief Remove notifier to the set of NotifierAbstraction
-  /// @param notifier NotifierAbstraction to remove
-  virtual void removeNotifier(abstraction::NotifierAbstraction *notifier) = 0;
+  /// @brief Remove a notifier type index from the set of NotifierAbstraction
+  /// @param notifier NotifierAbstraction to remove type index from
+  /// @param typeIdx Type index to remove from the notifier
+  virtual void removeNotifier(abstraction::NotifierAbstraction *notifier, size_t typeIdx) = 0;
 
   /// @brief Sleep mechanism used to make the thread enter in a sleep state
   /// @param slot Slot abstraction (core attache to the thread), used for callbacks

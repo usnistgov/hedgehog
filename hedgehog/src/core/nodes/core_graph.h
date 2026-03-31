@@ -429,8 +429,11 @@ class CoreGraph :
 
     for (auto notifier : notifierAbstraction->notifiers()) {
       for (auto slot : slotAbstraction->slots()) {
-        notifier->addSlot(slot);
-        slot->addNotifier(notifier);
+        // TODO we have to connect all the types here, but we should only connect common types
+        for (size_t typeIdx = 0; typeIdx < notifier->typesCount(); ++typeIdx) {
+          notifier->addSlot(slot, typeIdx);
+          slot->addNotifier(notifier, typeIdx);
+        }
       }
     }
   }
