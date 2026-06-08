@@ -132,6 +132,17 @@ class LimitedAtomicQueueReceiver : public ImplementorReceiver<Input> {
     return true;
   }
 
+  /// @brief Receive pieces of data to store it in the limited queue
+  /// @warning The storage may fail, the function returns then false
+  /// @param datas Datas to store
+  /// @return True if the data has been stored, else false
+  bool batchReceive([[maybe_unused]] std::vector<std::shared_ptr<Input>> const &datas) override {
+    for (auto data : datas) {
+      receive(data);
+    }
+    return true;
+  }
+
   /// @brief Get a piece of data from the limited queue
   /// @warning The operation may fail, the function returns then false
   /// @param data Reference uses to return the piece of data

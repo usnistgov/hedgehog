@@ -95,6 +95,12 @@ class ReceiverAbstraction {
   /// @return True if the piece of data has been received, else false.
   bool receive(std::shared_ptr<Input> const inputData) { return concreteReceiver_->receive(inputData); }
 
+  /// @brief Receive multiple pieces of data
+  /// @details Receive multiple pieces of data and transmit them to the concrete receiver implementation.
+  /// @param inputDatas Datas to transmit to the implementation
+  /// @return True if then data has been received, else false.
+  bool batchReceive(std::vector<std::shared_ptr<Input>> const &inputDatas) { return concreteReceiver_->batchReceive(inputDatas); }
+
   /// @brief Get an input data from the concrete receiver implementation
   /// @details If a data is available, it is placed in data
   /// @param data Reference to the data to get from the receiver

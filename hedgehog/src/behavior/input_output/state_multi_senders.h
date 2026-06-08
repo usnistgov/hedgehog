@@ -31,6 +31,9 @@ namespace behavior {
 /// @tparam Outputs Types of data the state sends
 template<class ...Outputs>
 class StateMultiSenders : public MultiSenders<Outputs...>, public StateSender<Outputs>... {
+ private:
+  std::tuple<std::vector<std::shared_ptr<Outputs>>...> batchSendQueues_; ///< Vector for batch send (bufferResult/flushResults)
+
  public:
   /// @brief Default constructor
   StateMultiSenders() = default;
@@ -44,6 +47,37 @@ class StateMultiSenders : public MultiSenders<Outputs...>, public StateSender<Ou
   template<tool::MatchOutputTypeConcept<Outputs...> DataType>
   void addResult(std::shared_ptr<DataType> data) { StateSender<DataType>::readyList()->push(data); }
 
+  /// @brief Add batch result to the ready list
+  /// @tparam DataType Type of the data, should be part of the state Output types
+  /// @param datas Datas of type DataType added to the ready list
+  template<tool::MatchOutputTypeConcept<Outputs...> DataType>
+  void batchAddResult(std::vector<std::shared_ptr<DataType>> const &datas) {
+    for (auto data : datas) {
+      StateSender<DataType>::readyList()->push(data);
+    }
+  }
+
+  /// @brief Buffer a new result (do not send yet)
+  /// @tparam DataType Type of the data, should be part of the state Output types
+  /// @param data Data of type DataType that is buffered
+  template<tool::MatchOutputTypeConcept<Outputs...> DataType>
+  void bufferResult(std::shared_ptr<DataType> data) {
+    std::get<std::vector<std::shared_ptr<DataType>>>(this->batchSendQueues_).emplace_back(data);
+  }
+
+  /// @brief Send all the buffered data of a specific type.
+  /// @tparam DataType Type of the data that is sent, should be part of the state Output types
+  template<tool::MatchOutputTypeConcept<Outputs...> DataType>
+  void flushResults() {
+    auto &datas = std::get<std::vector<std::shared_ptr<DataType>>>(this->batchSendQueues_);
+    for (auto data : datas) {
+      StateSender<DataType>::readyList()->push(data);
+    }
+    datas.clear();
+  }
+
+  // @brief Call `flushResults` for all the types.
+  void flushResults() { (flushResults<Outputs>(), ...); }
 };
 }
 }

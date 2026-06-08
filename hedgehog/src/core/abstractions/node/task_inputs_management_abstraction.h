@@ -148,10 +148,16 @@ class TaskInputsManagementAbstraction :
   template<tool::ContainsConcept<Inputs...> InputDataType>
   void operateReceiver() {
     auto typedReceiver = static_cast<ReceiverAbstraction<InputDataType> *>(this);
+    if (typedReceiver->numberElementsReceived() == 0) {
+        // don't lock the queue if it's already empty, if an element is pushed
+        // afterward, the node will be notify another time and retry to dequeue
+        return;
+    }
     std::chrono::time_point<std::chrono::system_clock>
         start = std::chrono::system_clock::now(),
         finish;
     std::shared_ptr<InputDataType> data = nullptr;
+
     [[likely]] if (typedReceiver->getInputData(data)) {
       coreTask_->incrementNumberReceivedElements();
       callExecuteForAType(data);

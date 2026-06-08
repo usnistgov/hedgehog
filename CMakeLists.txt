@@ -40,7 +40,7 @@ endif (HH_CX)
 
 if (CUDAToolkit_FOUND)
     message("CUDA found: ${CUDAToolkit_INCLUDE_DIRS}")
-    if (ENABLE_CHECK_CUDA) 
+    if (ENABLE_CHECK_CUDA)
         message("CUDA check enabled")
         add_definitions(-DHH_ENABLE_CHECK_CUDA)
     else (ENABLE_CHECK_CUDA)

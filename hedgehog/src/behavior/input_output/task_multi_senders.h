@@ -35,6 +35,9 @@ class TaskMultiSenders : public MultiSenders<Outputs...> {
   std::shared_ptr<core::abstraction::TaskOutputsManagementAbstraction<Outputs...>>
       tom_ = nullptr; ///< Link to the task's core TaskOutputsManagementAbstraction
 
+  std::tuple<std::vector<std::shared_ptr<Outputs>>...>
+      batchSendQueues_ = {}; ///< Vector for batch send (bufferResult/flushResults)
+
  public:
   /// @brief Default constructor
   /// @tparam MultiSendersAndNotifier Type of core that has to implement TaskOutputsManagementAbstraction
@@ -65,6 +68,43 @@ class TaskMultiSenders : public MultiSenders<Outputs...> {
       tom_->sendAndNotify(data);
     }
   }
+
+  /// @brief Add multiple results and send them to the task successors
+  /// @tparam DataType Type of the data, should be part of the task Output types
+  /// @param data Vector of data of type DataType sent to the task successors
+  /// @throw std::runtime_error The TaskOutputsManagementAbstraction abstraction is not initialized (== nullptr)
+  template<tool::MatchOutputTypeConcept<Outputs...> DataType>
+  void batchAddResult(std::vector<std::shared_ptr<DataType>> const &datas) {
+    if (tom_ == nullptr) {
+      throw std::runtime_error("A sender needs to have the abstraction initialized before used.");
+    } else {
+      tom_->batchSendAndNotify(datas);
+    }
+  }
+
+  /// @brief Buffer a new result (not sent yet)
+  /// @tparam DataType Type of the data, should be part of the task Output types
+  /// @param data Vector of data of type DataType that will be sent to the task successors when `flushResult` is called.
+  template<tool::MatchOutputTypeConcept<Outputs...> DataType>
+  void bufferResult(std::shared_ptr<DataType> data) {
+    std::get<std::vector<std::shared_ptr<DataType>>>(this->batchSendQueues_).emplace_back(data);
+  }
+
+  /// @brief Send all the buffered result to the successors.
+  /// @tparam DataType Type to flush.
+  template<tool::MatchOutputTypeConcept<Outputs...> DataType>
+  void flushResults() {
+    if (tom_ == nullptr) {
+      throw std::runtime_error("A sender needs to have the abstraction initialized before used.");
+    } else {
+      auto &datas = std::get<std::vector<std::shared_ptr<DataType>>>(this->batchSendQueues_);
+      tom_->batchSendAndNotify(datas);
+      datas.clear();
+    }
+  }
+
+  // @brief Call `flushResults` for all the types.
+  void flushResults() { (flushResults<Outputs>(), ...); }
 };
 }
 }
