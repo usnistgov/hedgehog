@@ -24,6 +24,7 @@
 #include <tuple>
 
 #include "../core/implementors/concrete_implementor/default_multi_senders.h"
+#include "../behavior/input_output/multi_can_receive.h"
 
 /// @brief Hedgehog main namespace
 namespace hh {
@@ -308,6 +309,20 @@ struct BehaviorMultiReceiversTypeDeducer<std::tuple<Inputs...>> { using type = b
 /// @brief Helper to the deducer for MultiReceivers
 template<class TupleInputs>
 using BehaviorMultiReceiversTypeDeducer_t = typename BehaviorMultiReceiversTypeDeducer<TupleInputs>::type;
+
+/// @brief Base definition of the type deducer for MultiCanReceive
+/// @tparam Inputs Input types as tuple
+template<class Inputs>
+struct BehaviorMultiCanReceiveTypeDeducer;
+
+/// @brief Definition of the type deducer for MultiCanReceive
+/// @tparam Inputs Variadic of types
+template<class ...Inputs>
+struct BehaviorMultiCanReceiveTypeDeducer<std::tuple<Inputs...>> { using type = behavior::MultiCanReceive<Inputs...>; };
+
+/// @brief Helper to the deducer for MultiCanReceive
+template<class TupleInputs>
+using BehaviorMultiCanReceiveTypeDeducer_t = typename BehaviorMultiCanReceiveTypeDeducer<TupleInputs>::type;
 
 /// @brief Base definition of the type deducer for MultiSwitchRules
 /// @tparam Inputs Input types as tuple

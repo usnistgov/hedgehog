@@ -109,6 +109,7 @@ class AbstractTask
       public behavior::Cleanable,
       public behavior::Copyable<AbstractTask<Separator, AllTypes...>>,
       public tool::BehaviorMultiReceiversTypeDeducer_t<tool::Inputs<Separator, AllTypes...>>,
+      public tool::BehaviorMultiCanReceiveTypeDeducer_t<tool::Inputs<Separator, AllTypes...>>,
       public tool::BehaviorMultiExecuteTypeDeducer_t<tool::Inputs<Separator, AllTypes...>>,
       public tool::BehaviorTaskMultiSendersTypeDeducer_t<tool::Outputs<Separator, AllTypes...>> {
  private:

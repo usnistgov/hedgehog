@@ -43,6 +43,8 @@ namespace implementor {
 template<class Input>
 class QueueReceiver : public ImplementorReceiver<Input> {
  private:
+  const behavior::CanReceive<Input> &canReceive_ = defaultCanReceive(); ///< User abstraction for filtering receiving data
+
   std::unique_ptr<std::queue<std::shared_ptr<Input>>> const queue_ = nullptr; ///< Queue storing to be processed data
 
   std::unique_ptr<std::set<abstraction::SenderAbstraction<Input> *>> const
@@ -56,9 +58,11 @@ class QueueReceiver : public ImplementorReceiver<Input> {
 
  public:
   /// @brief Default constructor
-  explicit QueueReceiver()
-  : queue_(std::make_unique<std::queue<std::shared_ptr<Input>>>()),
-      senders_(std::make_unique<std::set<abstraction::SenderAbstraction<Input> *>>()) {}
+  explicit QueueReceiver(const behavior::CanReceive<Input> &canReceive = defaultCanReceive()):
+    canReceive_(canReceive),
+    queue_(std::make_unique<std::queue<std::shared_ptr<Input>>>()),
+    senders_(std::make_unique<std::set<abstraction::SenderAbstraction<Input> *>>()) {
+  }
 
   /// @brief Default destructor
   virtual ~QueueReceiver() = default;
@@ -67,6 +71,8 @@ class QueueReceiver : public ImplementorReceiver<Input> {
   /// @param data Data to store
   /// @return True
   bool receive(std::shared_ptr<Input> data) final {
+    [[unlikely]] if(!canReceive_.canReceive(data)) return true;
+
     std::lock_guard<std::mutex> lck(queueMutex_);
     queue_->push(data);
     maxSize_ = std::max(queue_->size(), maxSize_);
@@ -124,6 +130,12 @@ class QueueReceiver : public ImplementorReceiver<Input> {
   void removeSender(abstraction::SenderAbstraction<Input> *const sender) override {
     std::lock_guard<std::mutex> lck(sendersMutex_);
     senders_->erase(sender);
+  }
+
+private:
+  static const behavior::CanReceive<Input>& defaultCanReceive() {
+    static const behavior::CanReceive<Input> defaultCanReceive{};
+    return defaultCanReceive;
   }
 };
 

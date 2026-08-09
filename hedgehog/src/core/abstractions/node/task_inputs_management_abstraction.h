@@ -68,7 +68,7 @@ class TaskInputsManagementAbstraction :
   template<class NodeType>
   explicit TaskInputsManagementAbstraction(NodeType *const nodeTask, TaskNodeAbstraction *const coreTask)
       : SlotAbstraction(std::make_shared<implementor::DefaultSlot>()),
-        ReceiverAbstraction<Inputs>(std::make_shared<implementor::QueueReceiver<Inputs>>())...,
+        ReceiverAbstraction<Inputs>(std::make_shared<implementor::QueueReceiver<Inputs>>(*nodeTask))...,
       ExecuteAbstraction<Inputs>(std::make_shared<implementor::DefaultExecute<Inputs>>(
   static_cast<behavior::Execute<Inputs>*>(nodeTask)))...,
   coreTask_(coreTask),

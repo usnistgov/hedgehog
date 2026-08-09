@@ -52,6 +52,7 @@ class InternalLambdaTask
       public behavior::Cleanable,
       public behavior::Copyable<InternalLambdaTask<SubType, Separator, AllTypes...>>,
       public tool::BehaviorMultiReceiversTypeDeducer_t<tool::Inputs<Separator, AllTypes...>>,
+      public tool::BehaviorMultiCanReceiveTypeDeducer_t<tool::Inputs<Separator, AllTypes...>>,
       public LambdaMultiExecute<SubType, tool::Inputs<Separator, AllTypes...>>,
       public tool::BehaviorTaskMultiSendersTypeDeducer_t<tool::Outputs<Separator, AllTypes...>> {
  public:
