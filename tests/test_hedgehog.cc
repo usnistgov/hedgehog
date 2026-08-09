@@ -23,6 +23,7 @@
 #include "tests_impl/test_state_manager.h"
 #include "tests_impl/test_memory_manager.h"
 #include "tests_impl/test_lambda_task.h"
+#include "tests_impl/test_can_filter.h"
 
 #include "tests_impl/compile_time_tests/test_basic.h"
 #include "tests_impl/compile_time_tests/test_critical_path.h"
@@ -55,6 +56,10 @@ TEST(LambdaTask, lambdaTask) {
   ASSERT_NO_THROW(lambdaTaskMultipleInputs());
   ASSERT_NO_THROW(lambdaTaskSpecializedTask());
   ASSERT_NO_THROW(lambdaTaskCaptureContext());
+}
+
+TEST(CanFilter, canFilter) {
+  ASSERT_NO_THROW(testCanFilter());
 }
 
 TEST(HedgehogTools, metafunctions) {
