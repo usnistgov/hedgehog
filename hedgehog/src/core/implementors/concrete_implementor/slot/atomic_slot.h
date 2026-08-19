@@ -43,6 +43,7 @@ class AtomicSlot : public ImplementorSlot {
 
   alignas(CACHE_LINE_SIZE) std::atomic<bool> notifierFlag_{false}; ///< Flag used to protect the list of notifiers
   alignas(CACHE_LINE_SIZE) std::atomic_flag waitFlag_{}; ///< Flag used to put to sleep/wake up current thread
+  alignas(CACHE_LINE_SIZE) std::atomic<bool> terminate_{false}; ///< Flag used to terminate the current thread
 
  public:
 
@@ -91,8 +92,11 @@ class AtomicSlot : public ImplementorSlot {
     while (!slot->waitTerminationCondition()) {
       waitFlag_.wait(false);
       waitFlag_.clear();
+      if (terminate_.load()) {
+        return true;
+      }
     }
-    return slot->canTerminate();
+    return slot->canTerminate() || terminate_.load();
   }
 
   /// @brief Function used to wake up a thread attached to the atomic flag
@@ -101,6 +105,20 @@ class AtomicSlot : public ImplementorSlot {
     waitFlag_.notify_one();
   }
 
+  /// @brief Function used to wake up and terminate a thread attached to the atomic flag
+  /// @param value Value of the termination flag.
+  void terminate(bool value) override {
+      terminate_.store(value);
+      if (value) {
+          wakeUp();
+      }
+  }
+
+  /// @brief Return of the slot has been terminated.
+  /// @return True if the slot has been terminated.
+  bool terminate() const override {
+      return terminate_.load();
+  }
 };
 }
 }

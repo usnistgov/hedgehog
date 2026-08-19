@@ -40,7 +40,8 @@ class TaskNodeAbstraction : public NodeAbstraction, public PrintableAbstraction 
   size_t numberReceivedElements_ = 0; ///< Number of elements received
   bool
       isActive_ = false, ///< Active flag
-  isInitialized_ = false; ///< Is initialized flag
+      isInitialized_ = false; ///< Is initialized flag
+
 
   std::chrono::nanoseconds
       executionDuration_ = std::chrono::nanoseconds::zero(), ///< Node per element duration

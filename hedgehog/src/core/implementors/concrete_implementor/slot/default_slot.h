@@ -38,11 +38,12 @@ class DefaultSlot : public ImplementorSlot {
   std::unique_ptr<std::set<abstraction::NotifierAbstraction *>> const notifiers_ =
       std::make_unique<std::set<abstraction::NotifierAbstraction * >>(); ///< List of notifiers linked to this slot
 
-  std::mutex
+  mutable std::mutex
       mutexNotifierAccess_{}, ///< Mutex to protect the list of notifiers
       mutexSleep_{}; ///< Mutex used for the condition_variable / wait mechanism
   std::condition_variable conditionVariable_{}; ///< Condition variable to make the node wait
 
+  bool terminate_ = false; ///< used to force the termination
 
 
  public:
@@ -85,8 +86,8 @@ class DefaultSlot : public ImplementorSlot {
   /// @return True if the node can terminate, else false
   bool sleep(abstraction::SlotAbstraction *slot) override {
     std::unique_lock<std::mutex> lock(mutexSleep_);
-    conditionVariable_.wait(lock, [&slot]() { return slot->waitTerminationCondition(); });
-    return slot->canTerminate();
+    conditionVariable_.wait(lock, [this, &slot]() { return slot->waitTerminationCondition() || terminate_; });
+    return slot->canTerminate() || terminate_;
   }
 
   /// @brief Function used to wake up a thread attached to this condition variable
@@ -98,6 +99,22 @@ class DefaultSlot : public ImplementorSlot {
     conditionVariable_.notify_one();
   }
 
+  /// @brief Function used to wake up and terminate a thread attached to this condition variable
+  /// @param value Value of the termination flag.
+  void terminate(bool value) override {
+    std::lock_guard<std::mutex> lck(mutexSleep_);
+    terminate_ = value;
+    if (value) {
+        conditionVariable_.notify_all();
+    }
+  }
+
+  /// @brief Return of the slot has been terminated.
+  /// @return True if the slot has been terminated.
+  bool terminate() const override {
+    std::lock_guard<std::mutex> lck(mutexSleep_);
+    return terminate_;
+  }
 };
 }
 }
