@@ -36,8 +36,8 @@ class GraphNodeAbstraction : public NodeAbstraction, public PrintableAbstraction
   /// @brief Graph status (INITialisation, EXECution, TERMination, INSide)
   enum Status { INIT, EXEC, TERM, INS };
  private:
-  std::chrono::time_point<std::chrono::system_clock> const
-      graphStartCreation_ = std::chrono::system_clock::now(); ///< graph creation timestamp
+  std::chrono::time_point<std::chrono::steady_clock> const
+      graphStartCreation_ = std::chrono::steady_clock::now(); ///< graph creation timestamp
   std::chrono::nanoseconds
       graphConstructionDuration_ = std::chrono::nanoseconds::zero(); ///< Node creation duration
 
@@ -74,7 +74,7 @@ class GraphNodeAbstraction : public NodeAbstraction, public PrintableAbstraction
 
   /// @brief Graph start creation timestamp accessor
   /// @return Graph start creation timestamp
-  [[nodiscard]] std::chrono::time_point<std::chrono::system_clock> const &graphStartCreation() const {
+  [[nodiscard]] std::chrono::time_point<std::chrono::steady_clock> const &graphStartCreation() const {
     return graphStartCreation_;
   }
 

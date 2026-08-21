@@ -177,7 +177,7 @@ class CoreTask
   /// - shutdown the task
   /// - notify successors task terminated
   void run() override {
-    std::chrono::time_point<std::chrono::system_clock>
+    std::chrono::time_point<std::chrono::steady_clock>
         start,
         finish;
 
@@ -193,9 +193,9 @@ class CoreTask
     while (!this->canTerminate()) {
       // Wait for a data to arrive or termination
       this->nvtxProfiler()->startRangeWaiting();
-      start = std::chrono::system_clock::now();
+      start = std::chrono::steady_clock::now();
       canTerminate = this->sleep();
-      finish = std::chrono::system_clock::now();
+      finish = std::chrono::steady_clock::now();
       this->nvtxProfiler()->endRangeWaiting();
       this->incrementWaitDuration(std::chrono::duration_cast<std::chrono::nanoseconds>(finish - start));
 
