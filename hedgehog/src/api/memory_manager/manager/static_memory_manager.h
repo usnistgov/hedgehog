@@ -87,6 +87,7 @@ class StaticMemoryManager : public AbstractMemoryManager {
     memoryManagerMutex_.lock();
     managedMemory->postProcess();
     if (managedMemory->canBeRecycled()) {
+      this->profiler()->addReleaseMarker();
       managedMemory->clean();
       this->pool()->push_back(managedMemory);
     }
