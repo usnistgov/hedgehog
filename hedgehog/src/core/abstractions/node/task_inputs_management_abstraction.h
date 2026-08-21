@@ -148,14 +148,14 @@ class TaskInputsManagementAbstraction :
   template<tool::ContainsConcept<Inputs...> InputDataType>
   void operateReceiver() {
     auto typedReceiver = static_cast<ReceiverAbstraction<InputDataType> *>(this);
-    std::chrono::time_point<std::chrono::system_clock>
-        start = std::chrono::system_clock::now(),
+    std::chrono::time_point<std::chrono::steady_clock>
+        start = std::chrono::steady_clock::now(),
         finish;
     std::shared_ptr<InputDataType> data = nullptr;
     [[likely]] if (typedReceiver->getInputData(data)) {
       coreTask_->incrementNumberReceivedElements();
       callExecuteForAType(data);
-      finish = std::chrono::system_clock::now();
+      finish = std::chrono::steady_clock::now();
       incrementDequeueExecutionPerInput<InputDataType>(finish - start);
       coreTask_->incrementDequeueExecutionDuration(finish - start);
     }
@@ -165,11 +165,11 @@ class TaskInputsManagementAbstraction :
   /// @tparam InputDataType input data type
   template<tool::ContainsConcept<Inputs...> InputDataType>
   void callExecuteForATypeWithNullptr() {
-    std::chrono::time_point<std::chrono::system_clock>
-        start = std::chrono::system_clock::now(),
+    std::chrono::time_point<std::chrono::steady_clock>
+        start = std::chrono::steady_clock::now(),
         finish;
     callExecuteForAType<InputDataType>(nullptr);
-    finish = std::chrono::system_clock::now();
+    finish = std::chrono::steady_clock::now();
     incrementDequeueExecutionPerInput<InputDataType>(finish - start);
     coreTask_->incrementDequeueExecutionDuration(finish - start);
   }
@@ -180,11 +180,11 @@ class TaskInputsManagementAbstraction :
   template<class InputDataType>
   void callExecuteForAType(std::shared_ptr<InputDataType> inputDataType) {
     static std::string typeStr = hh::tool::typeToStr<InputDataType>();
-    std::chrono::time_point<std::chrono::system_clock> start = std::chrono::system_clock::now();
+    std::chrono::time_point<std::chrono::steady_clock> start = std::chrono::steady_clock::now();
     coreTask_->nvtxProfiler()->startRangeExecuting();
     ExecuteAbstraction<InputDataType>::callExecute(inputDataType);
     coreTask_->nvtxProfiler()->endRangeExecuting();
-    std::chrono::time_point<std::chrono::system_clock> finish = std::chrono::system_clock::now();
+    std::chrono::time_point<std::chrono::steady_clock> finish = std::chrono::steady_clock::now();
     this->template incrementExecutionPerInput<InputDataType>(finish - start);
     coreTask_->incrementExecutionDuration(finish - start);
     this->nbElementsPerInput_[typeStr]++;

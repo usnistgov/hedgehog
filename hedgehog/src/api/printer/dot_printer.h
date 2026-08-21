@@ -205,7 +205,7 @@ class DotPrinter : public Printer {
 
     graphTotalExecution_ =
         graph->dequeueExecDuration() == std::chrono::nanoseconds::zero() ?
-        std::chrono::system_clock::now() - graph->startExecutionTimeStamp() : graph->dequeueExecDuration();
+        std::chrono::steady_clock::now() - graph->startExecutionTimeStamp() : graph->dequeueExecDuration();
   }
 
   /// @brief Dot Printer destructor

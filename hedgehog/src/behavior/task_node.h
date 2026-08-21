@@ -69,11 +69,11 @@ class TaskNode : public Node {
           << std::endl;
       throw std::runtime_error(oss.str());
     }
-    auto start = std::chrono::system_clock::now();
+    auto start = std::chrono::steady_clock::now();
     this->taskNodeAbstraction_->nvtxProfiler()->startRangeWaitingForMemory();
     auto data = mm_->getManagedMemory();
     this->taskNodeAbstraction_->nvtxProfiler()->endRangeWaitingForMem();
-    auto finish = std::chrono::system_clock::now();
+    auto finish = std::chrono::steady_clock::now();
     this->taskNodeAbstraction_->incrementMemoryWaitDuration(finish - start);
     return data;
   }

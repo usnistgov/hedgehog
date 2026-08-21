@@ -66,8 +66,8 @@ class NodeAbstraction {
   std::chrono::nanoseconds dequeueExecDuration_ = std::chrono::nanoseconds::zero(); ///< Node execution duration
 
 
-  std::chrono::time_point<std::chrono::system_clock>
-      startExecutionTimeStamp_ = std::chrono::system_clock::now(); ///< Node begin execution timestamp
+  std::chrono::time_point<std::chrono::steady_clock>
+      startExecutionTimeStamp_ = std::chrono::steady_clock::now(); ///< Node begin execution timestamp
 
  public:
   /// @brief Core node constructor using the core's name
@@ -112,13 +112,13 @@ class NodeAbstraction {
 
   /// @brief Accessor to the starting execution timestamp
   /// @return Execution time starting timestamp
-  [[nodiscard]] std::chrono::time_point<std::chrono::system_clock> const &startExecutionTimeStamp() const {
+  [[nodiscard]] std::chrono::time_point<std::chrono::steady_clock> const &startExecutionTimeStamp() const {
     return startExecutionTimeStamp_;
   }
 
   /// @brief Setter to the starting execution timestamp
   /// @param startExecutionTimeStamp Starting execution timestamp
-  void startExecutionTimeStamp(std::chrono::time_point<std::chrono::system_clock> const &startExecutionTimeStamp) {
+  void startExecutionTimeStamp(std::chrono::time_point<std::chrono::steady_clock> const &startExecutionTimeStamp) {
     startExecutionTimeStamp_ = startExecutionTimeStamp;
   }
 

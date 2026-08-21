@@ -128,7 +128,7 @@ class CoreExecutionPipeline
   /// - disconnect the switch from each graphs
   /// - wait for each graph to terminate
   void run() override {
-    std::chrono::time_point<std::chrono::system_clock>
+    std::chrono::time_point<std::chrono::steady_clock>
         start,
         finish;
 
@@ -142,18 +142,18 @@ class CoreExecutionPipeline
     // Actual computation loop
     while (!this->canTerminate()) {
       // Wait for a data to arrive or termination
-      start = std::chrono::system_clock::now();
+      start = std::chrono::steady_clock::now();
       isDone = this->sleep();
-      finish = std::chrono::system_clock::now();
+      finish = std::chrono::steady_clock::now();
       this->incrementWaitDuration(std::chrono::duration_cast<std::chrono::nanoseconds>(finish - start));
 
       // If te can terminate break the loop early
       if (isDone) { break; }
 
       // Operate the connectedReceivers to get a data and send it to execute
-      start = std::chrono::system_clock::now();
+      start = std::chrono::steady_clock::now();
       this->operateReceivers<Inputs_t>(Indices{});
-      finish = std::chrono::system_clock::now();
+      finish = std::chrono::steady_clock::now();
       this->incrementDequeueExecutionDuration(std::chrono::duration_cast<std::chrono::nanoseconds>(finish - start));
     }
 

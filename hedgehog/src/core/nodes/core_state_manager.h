@@ -223,7 +223,7 @@ class CoreStateManager
     using Outputs_t = tool::Outputs<Separator, AllTypes...>;
     using Indices = std::make_index_sequence<std::tuple_size_v<Outputs_t>>;
     Indices indices{};
-    std::chrono::time_point<std::chrono::system_clock>
+    std::chrono::time_point<std::chrono::steady_clock>
         start,
         finish;
     volatile bool canTerminate;
@@ -233,10 +233,10 @@ class CoreStateManager
     this->preRun();
 
     if (this->automaticStart_) {
-      start = std::chrono::system_clock::now();
+      start = std::chrono::steady_clock::now();
       state_->lock();
       state_->stateManager(this->stateManager_);
-      finish = std::chrono::system_clock::now();
+      finish = std::chrono::steady_clock::now();
       this->incrementAcquireStateDuration(std::chrono::duration_cast<std::chrono::nanoseconds>(finish - start));
 
       this->callAllExecuteWithNullptr();
@@ -249,9 +249,9 @@ class CoreStateManager
     while (!this->canTerminate()) {
       // Wait for a data to arrive or termination
       this->nvtxProfiler()->startRangeWaiting();
-      start = std::chrono::system_clock::now();
+      start = std::chrono::steady_clock::now();
       canTerminate = this->sleep();
-      finish = std::chrono::system_clock::now();
+      finish = std::chrono::steady_clock::now();
       this->nvtxProfiler()->endRangeWaiting();
       this->incrementWaitDuration(std::chrono::duration_cast<std::chrono::nanoseconds>(finish - start));
 
@@ -259,16 +259,16 @@ class CoreStateManager
       if (canTerminate) { break; }
 
       // Operate the connectedReceivers to get a data and send it to execute
-      start = std::chrono::system_clock::now();
+      start = std::chrono::steady_clock::now();
       state_->lock();
       state_->stateManager(this->stateManager_);
-      finish = std::chrono::system_clock::now();
+      finish = std::chrono::steady_clock::now();
       this->incrementAcquireStateDuration(std::chrono::duration_cast<std::chrono::nanoseconds>(finish - start));
 
       this->operateReceivers();
-      start = std::chrono::system_clock::now();
+      start = std::chrono::steady_clock::now();
       emptyReadyLists<Outputs_t>(indices);
-      finish = std::chrono::system_clock::now();
+      finish = std::chrono::steady_clock::now();
       this->incrementEmptyRdyListDuration(std::chrono::duration_cast<std::chrono::nanoseconds>(finish - start));
       state_->stateManager(nullptr);
       state_->unlock();

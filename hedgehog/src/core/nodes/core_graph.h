@@ -267,9 +267,9 @@ class CoreGraph :
     testRegistered(__FUNCTION__);
     this->graphStatus_ = Status::EXEC;
     createInnerGroupsAndLaunchThreads(waitForInitialization);
-    auto finishCreationTime = std::chrono::system_clock::now();
+    auto finishCreationTime = std::chrono::steady_clock::now();
     this->graphConstructionDuration(finishCreationTime - this->graphStartCreation());
-    this->startExecutionTimeStamp(std::chrono::system_clock::now());
+    this->startExecutionTimeStamp(std::chrono::steady_clock::now());
   }
 
   /// @brief Indicate to the graph that no more input will be sent, trigger the termination of the graph
@@ -283,8 +283,8 @@ class CoreGraph :
   /// @details Wait for the inner threads to join
   void waitForTermination() {
     joinThreads();
-    std::chrono::time_point<std::chrono::system_clock>
-        endExecutionTimeStamp = std::chrono::system_clock::now();
+    std::chrono::time_point<std::chrono::steady_clock>
+        endExecutionTimeStamp = std::chrono::steady_clock::now();
     this->incrementDequeueExecutionDuration(endExecutionTimeStamp - this->startExecutionTimeStamp());
   }
 
