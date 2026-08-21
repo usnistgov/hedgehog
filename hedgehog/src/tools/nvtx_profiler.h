@@ -23,6 +23,8 @@
 
 #ifdef HH_USE_NVTX
 #include <nvtx3/nvToolsExt.h>
+#elif HH_USE_NVTX_CUSTOM
+#include "hh_nvtx_profiler.h"
 #endif
 
 #include <string>
